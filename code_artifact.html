@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物質狀態模擬器：熱傳導與終極廚房</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #1a202c; /* bg-gray-900 */
+            color: #e2e8f0; /* text-gray-200 */
+        }
+        .heat-bar {
+            transition-property: width, background-color;
+            transition-timing-function: linear;
+        }
+        .fire-anim {
+            animation: flicker 0.5s infinite alternate;
+        }
+        @keyframes flicker {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(1.1); opacity: 1; text-shadow: 0 0 10px #ff6b6b; }
+        }
+        .tab-active {
+            background-color: #4a5568; /* gray-600 */
+            border-bottom: 4px solid #63b3ed; /* blue-400 */
+        }
+        .tab-inactive {
+            background-color: #2d3748; /* gray-800 */
+            border-bottom: 4px solid transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <!-- Header -->
+    <header class="w-full max-w-4xl bg-gray-800 rounded-xl shadow-lg p-6 mb-6 border border-gray-700">
+        <h1 class="text-3xl font-black text-blue-400 mb-2 flex items-center gap-3">
+            <span>🖥️</span> 檔案 02 擴充：傳導係數與終極廚房
+        </h1>
+        <p class="text-gray-400 leading-relaxed">
+            <strong>亨利：</strong>「旅者！既然我們知道固體是靠顆粒『互相碰撞』來傳熱，那不同材質的顆粒，傳熱速度會一樣嗎？我駭進了資料庫的隱藏模式。左邊是『材料實驗室』，右邊是『終極廚房挑戰』。妳先去測試傳熱速度，然後幫廚師打造一把完美的不沾鍋吧！」
+        </p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="w-full max-w-4xl bg-gray-800 rounded-xl shadow-lg overflow-hidden border border-gray-700">
+        
+        <!-- Tabs -->
+        <div class="flex w-full cursor-pointer select-none">
+            <div id="tab-lab" class="flex-1 text-center py-4 font-bold text-lg tab-active transition-colors" onclick="switchTab('lab')">
+                🧪 區域一：材料傳熱實驗室
+            </div>
+            <div id="tab-kitchen" class="flex-1 text-center py-4 font-bold text-lg tab-inactive transition-colors" onclick="switchTab('kitchen')">
+                🍳 區域二：終極鍋具挑戰
+            </div>
+        </div>
+
+        <!-- Section 1: Lab -->
+        <div id="section-lab" class="p-6 md:p-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-yellow-400 mb-2">🔥 傳導速度測試</h2>
+                <p class="text-gray-400">點擊「點燃火源」，觀察熱量（紅色）從左端傳導到右端的速度差異。誰的顆粒接力賽跑得最快？</p>
+            </div>
+
+            <div class="space-y-6 relative border-l-4 border-red-500 pl-4" id="lab-container">
+                <!-- Fire Icon -->
+                <div class="absolute -left-8 top-1/2 transform -translate-y-1/2 text-5xl fire-anim">🔥</div>
+
+                <!-- Material: Copper -->
+                <div class="relative w-full h-12 bg-gray-700 rounded-r-full overflow-hidden flex items-center shadow-inner">
+                    <div id="heat-copper" class="heat-bar h-full bg-orange-500 w-0 absolute left-0 top-0"></div>
+                    <span class="relative z-10 ml-4 font-bold text-white drop-shadow-md">銅 (金屬)</span>
+                </div>
+
+                <!-- Material: Iron -->
+                <div class="relative w-full h-12 bg-gray-700 rounded-r-full overflow-hidden flex items-center shadow-inner">
+                    <div id="heat-iron" class="heat-bar h-full bg-orange-500 w-0 absolute left-0 top-0"></div>
+                    <span class="relative z-10 ml-4 font-bold text-white drop-shadow-md">鐵 (金屬)</span>
+                </div>
+
+                <!-- Material: Glass -->
+                <div class="relative w-full h-12 bg-gray-700 rounded-r-full overflow-hidden flex items-center shadow-inner">
+                    <div id="heat-glass" class="heat-bar h-full bg-orange-500 w-0 absolute left-0 top-0"></div>
+                    <span class="relative z-10 ml-4 font-bold text-white drop-shadow-md">玻璃 (非金屬)</span>
+                </div>
+
+                <!-- Material: Wood -->
+                <div class="relative w-full h-12 bg-gray-700 rounded-r-full overflow-hidden flex items-center shadow-inner">
+                    <div id="heat-wood" class="heat-bar h-full bg-orange-500 w-0 absolute left-0 top-0"></div>
+                    <span class="relative z-10 ml-4 font-bold text-white drop-shadow-md">木頭 (非金屬)</span>
+                </div>
+
+                <!-- Material: Plastic -->
+                <div class="relative w-full h-12 bg-gray-700 rounded-r-full overflow-hidden flex items-center shadow-inner">
+                    <div id="heat-plastic" class="heat-bar h-full bg-orange-500 w-0 absolute left-0 top-0"></div>
+                    <span class="relative z-10 ml-4 font-bold text-white drop-shadow-md">塑膠 (非金屬)</span>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-center gap-4">
+                <button onclick="startExperiment()" class="px-6 py-3 bg-red-600 hover:bg-red-500 text-white font-bold rounded-lg shadow-lg transition-transform transform hover:scale-105 active:scale-95">
+                    🔥 點燃火源
+                </button>
+                <button onclick="resetExperiment()" class="px-6 py-3 bg-gray-600 hover:bg-gray-500 text-white font-bold rounded-lg shadow-lg transition-transform transform hover:scale-105 active:scale-95">
+                    🔄 重置冷卻
+                </button>
+            </div>
+        </div>
+
+        <!-- Section 2: Kitchen -->
+        <div id="section-kitchen" class="p-6 md:p-8 hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-green-400 mb-2">🍳 打造完美鍋具</h2>
+                <p class="text-gray-400">大廚需要炒一盤高麗菜。為了讓菜「熟得快」，且大廚「手不會燙傷」，請運用剛才的實驗結果，為鍋具挑選最適合的材質！</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-8 items-center bg-gray-900 p-6 rounded-xl border border-gray-700">
+                
+                <!-- Chef & Stove Graphic -->
+                <div class="flex-1 flex flex-col items-center justify-center relative">
+                    <div class="text-6xl mb-2" id="chef-emoji">🧑‍🍳</div>
+                    <div class="text-8xl relative z-10" id="pot-emoji">🍲</div>
+                    <div class="text-5xl -mt-4 fire-anim z-0" id="stove-fire">🔥</div>
+                </div>
+
+                <!-- Selection Form -->
+                <div class="flex-1 space-y-6 w-full">
+                    
+                    <!-- Pot Body Selection -->
+                    <div class="bg-gray-800 p-4 rounded-lg border border-gray-600">
+                        <label class="block text-blue-300 font-bold mb-2">1. 選擇【鍋身】材質 (接觸火與食物)</label>
+                        <select id="sel-body" class="w-full p-2 bg-gray-700 text-white rounded border border-gray-500 focus:outline-none focus:border-blue-400">
+                            <option value="none" disabled selected>-- 請選擇鍋身材質 --</option>
+                            <option value="metal">銅 / 鐵 (金屬)</option>
+                            <option value="wood">木頭</option>
+                            <option value="plastic">塑膠</option>
+                        </select>
+                    </div>
+
+                    <!-- Handle Selection -->
+                    <div class="bg-gray-800 p-4 rounded-lg border border-gray-600">
+                        <label class="block text-blue-300 font-bold mb-2">2. 選擇【把手】材質 (接觸廚師的手)</label>
+                        <select id="sel-handle" class="w-full p-2 bg-gray-700 text-white rounded border border-gray-500 focus:outline-none focus:border-blue-400">
+                            <option value="none" disabled selected>-- 請選擇把手材質 --</option>
+                            <option value="metal">銅 / 鐵 (金屬)</option>
+                            <option value="wood">木頭</option>
+                            <option value="plastic">塑膠</option>
+                        </select>
+                    </div>
+
+                    <button onclick="startCooking()" class="w-full py-4 bg-green-600 hover:bg-green-500 text-white font-bold text-xl rounded-lg shadow-lg transition-transform transform hover:scale-105 active:scale-95">
+                        🍳 開始炒菜！
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Message -->
+            <div id="kitchen-result" class="mt-6 p-6 rounded-lg hidden text-center border-2 font-bold text-lg">
+                <!-- Result text injected via JS -->
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- Tab Switching Logic ---
+        function switchTab(tab) {
+            const labTab = document.getElementById('tab-lab');
+            const kitchenTab = document.getElementById('tab-kitchen');
+            const labSec = document.getElementById('section-lab');
+            const kitchenSec = document.getElementById('section-kitchen');
+
+            if (tab === 'lab') {
+                labTab.className = 'flex-1 text-center py-4 font-bold text-lg tab-active transition-colors';
+                kitchenTab.className = 'flex-1 text-center py-4 font-bold text-lg tab-inactive transition-colors';
+                labSec.classList.remove('hidden');
+                kitchenSec.classList.add('hidden');
+            } else {
+                kitchenTab.className = 'flex-1 text-center py-4 font-bold text-lg tab-active transition-colors';
+                labTab.className = 'flex-1 text-center py-4 font-bold text-lg tab-inactive transition-colors';
+                kitchenSec.classList.remove('hidden');
+                labSec.classList.add('hidden');
+            }
+        }
+
+        // --- Lab Logic ---
+        // Animation duration in seconds (lower is faster heat conduction)
+        const speeds = {
+            'copper': 1,     // Fastest
+            'iron': 2.5,
+            'glass': 10,
+            'wood': 25,
+            'plastic': 40    // Slowest
+        };
+
+        function startExperiment() {
+            for (let mat in speeds) {
+                let el = document.getElementById(`heat-${mat}`);
+                // Apply transition duration dynamically
+                el.style.transitionDuration = `${speeds[mat]}s`;
+                // Expand width and change color to red
+                el.style.width = '100%';
+                el.style.backgroundColor = '#ef4444'; // red-500
+            }
+        }
+
+        function resetExperiment() {
+            for (let mat in speeds) {
+                let el = document.getElementById(`heat-${mat}`);
+                // Remove transition briefly to snap back instantly
+                el.style.transitionDuration = '0s';
+                el.style.width = '0%';
+                el.style.backgroundColor = '#f97316'; // orange-500
+                
+                // Force reflow
+                void el.offsetWidth;
+            }
+        }
+
+        // --- Kitchen Logic ---
+        function startCooking() {
+            const body = document.getElementById('sel-body').value;
+            const handle = document.getElementById('sel-handle').value;
+            const resultBox = document.getElementById('kitchen-result');
+            const chefEmoji = document.getElementById('chef-emoji');
+            const potEmoji = document.getElementById('pot-emoji');
+
+            if (body === 'none' || handle === 'none') {
+                alert("請先為鍋身和把手選擇材質！");
+                return;
+            }
+
+            resultBox.classList.remove('hidden', 'border-red-500', 'bg-red-900', 'border-yellow-500', 'bg-yellow-900', 'border-green-500', 'bg-green-900', 'text-red-200', 'text-yellow-200', 'text-green-200');
+
+            // Logic Evaluation
+            if (body !== 'metal') {
+                // Fail 1: Bad Pot Body
+                chefEmoji.innerText = '😱';
+                potEmoji.innerText = '🔥🪵🔥';
+                resultBox.classList.add('border-red-500', 'bg-red-900', 'text-red-200');
+                resultBox.innerHTML = `
+                    <span class="text-3xl block mb-2">💥 災難發生！菜沒熟，鍋子先毀了！</span>
+                    因為你選了【${body === 'wood' ? '木頭' : '塑膠'}】當作鍋身。非金屬的傳熱速度太慢，食物根本熱不起來。更慘的是，木頭和塑膠碰到火會直接燒焦或熔化！
+                `;
+            } else if (handle === 'metal') {
+                // Fail 2: Bad Handle
+                chefEmoji.innerText = '🥵🚑';
+                potEmoji.innerText = '🍲💥';
+                resultBox.classList.add('border-yellow-500', 'bg-yellow-900', 'text-yellow-200');
+                resultBox.innerHTML = `
+                    <span class="text-3xl block mb-2">🚑 哎呀！廚師燙傷送醫了！</span>
+                    鍋身用金屬很棒，食物熟得很快！但是你把【把手】也設計成金屬了！<br>金屬的熱傳導極快，火的熱量一路衝到了把手上，廚師一握上去就燙得把鍋子打翻了！
+                `;
+            } else {
+                // Success!
+                chefEmoji.innerText = '👨‍🍳✨';
+                potEmoji.innerText = '🥘🤤';
+                resultBox.classList.add('border-green-500', 'bg-green-900', 'text-green-200');
+                resultBox.innerHTML = `
+                    <span class="text-3xl block mb-2">🌟 大成功！完美的科學設計！</span>
+                    高麗菜完美出鍋！金屬【鍋身】能快速傳導熱量把食物炒熟；而木頭或塑膠的【把手】因為傳熱極慢（熱的不良導體），完美阻擋了熱量，保護了廚師的手！
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
